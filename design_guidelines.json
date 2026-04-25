@@ -1,0 +1,96 @@
+{
+  "project_name": "OpenClawKT",
+  "theme": "dark",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) + Archetype 5 (Jewel & Luxury)",
+  "design_philosophy": "A serious, premium crypto trading terminal built for 24/7 monitoring. Avoids cliché green/red gamified aesthetics. Prioritizes dense, scanable data with 'Optical Clarity' and a distinctive cinematic color palette.",
+  "typography": {
+    "primary_headings": "Cabinet Grotesk, sans-serif",
+    "body": "Satoshi, sans-serif",
+    "monospace": "JetBrains Mono, monospace",
+    "rules": [
+      "Headings (Size > 32px): MUST use tracking-tight",
+      "Overlines/Labels: MUST be Uppercase, text-xs, tracking-widest",
+      "Financial Data/Tickers: MUST use JetBrains Mono with tabular-nums",
+      "Line Height: leading-none for headers, leading-relaxed for body"
+    ]
+  },
+  "colors": {
+    "background": {
+      "base": "#08090C",
+      "surface": "#12141A",
+      "surface_hover": "#1A1D24",
+      "border": "#222630"
+    },
+    "typography": {
+      "primary": "#FFFFFF",
+      "secondary": "#A0A5B5",
+      "muted": "#646A7A"
+    },
+    "trading": {
+      "bullish_up": "#38BDF8",
+      "bearish_down": "#F43F5E",
+      "bullish_muted": "rgba(56, 189, 248, 0.15)",
+      "bearish_muted": "rgba(244, 63, 94, 0.15)",
+      "warning_alert": "#FBBF24",
+      "neutral_hold": "#94A3B8"
+    },
+    "accent": {
+      "primary": "#6366F1",
+      "primary_hover": "#4F46E5"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Dense Control Room Protocol. Every pixel utilized. Sharp corners.",
+    "border_radius": "rounded-sm (2px max) for widgets, sharp edges (0px) for inner chart elements.",
+    "layout_patterns": {
+      "dashboard_grid": "h-screen w-screen p-2 gap-2 bg-[#08090C] overflow-hidden flex flex-col",
+      "multi_pane": "flex-1 grid grid-cols-12 gap-2 min-h-0",
+      "left_sidebar": "col-span-2 or 3 - Market Scanner (Volume, Volatility, Momentum)",
+      "center_stage": "col-span-6 or 7 - Charting & OHLC (Multi-timeframes)",
+      "right_sidebar": "col-span-3 - Order Book & Order Entry Form",
+      "bottom_dock": "h-64 col-span-12 - Portfolio, Open Orders, Bot Configurations & Logs"
+    },
+    "surfaces": "Grid Borders (The Technical Look). Container uses border-collapse layout, items have 1px solid border-[#222630]."
+  },
+  "candlestick_aesthetics": {
+    "background": "Solid #08090C, no grid lines",
+    "bull_candle": "Solid #38BDF8, matching wick",
+    "bear_candle": "Solid #F43F5E, matching wick",
+    "volume_bars": "15% opacity overlaid at bottom",
+    "crosshair": "1px dashed #FFFFFF at 30% opacity",
+    "current_price_line": "Glowing horizontal line (Azure or Rose) with drop-shadow blur"
+  },
+  "components_instructions": {
+    "buttons": "Flat, sharp edges. Primary action uses bg-accent-primary with hover state and text-white. Order buttons use bullish_up or bearish_down.",
+    "tables": "Dense rows (py-1), text-sm. Hover states slightly highlight the row (bg-surface-hover). Use tabular-nums for all columns.",
+    "tabs": "Minimalist. No pills. 1px bottom border for active tab (border-accent-primary), text-white. Inactive tabs text-secondary.",
+    "inputs": "Bg-surface, border-border, text-primary, focus:ring-1 focus:ring-accent-primary focus:border-accent-primary. Sharp corners.",
+    "data_testid": "MANDATORY on all interactive elements (e.g., data-testid='buy-order-button')."
+  },
+  "motion": {
+    "philosophy": "Minimalist, no distracting animations. Instant feedback.",
+    "order_book_flashes": "Background flash blue/rose on quantity update, fade out over 300ms.",
+    "hover_states": "transition-colors duration-150 ease-in-out",
+    "loading": "ASCII or minimalist monospaced spinner (e.g., [ / ], [ - ], [ \\ ])"
+  },
+  "media": {
+    "images": [
+      {
+        "category": "login_background",
+        "url": "https://images.unsplash.com/photo-1762279389020-eeeb69c25813?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHx0cmFkaW5nJTIwY2hhcnQlMjBhYnN0cmFjdHxlbnwwfHx8fDE3NzcxNjExODJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract glowing lines forming a complex data visualization, cinematic, for login screen overlay."
+      },
+      {
+        "category": "empty_state_chart",
+        "url": "https://images.unsplash.com/photo-1688141585058-50787735e064?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxkYXJrJTIwZ2VvbWV0cmljJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzc3MTE1ODg4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark geometric abstract for empty states in panels."
+      },
+      {
+        "category": "kraken_api_placeholder",
+        "url": "https://images.unsplash.com/photo-1644190018970-53ab9d652f79?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxjcnlwdG8lMjBhYnN0cmFjdHxlbnwwfHx8fDE3NzcxNjExNjl8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract crypto placeholder for API integration settings."
+      }
+    ]
+  },
+  "iconography": "Phosphor Icons (@phosphor-icons/react). Use thin or regular weight to match the technical, sharp aesthetic."
+}
