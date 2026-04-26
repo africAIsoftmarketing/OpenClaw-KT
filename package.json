@@ -1,8 +1,8 @@
 {
-  "name": "openclawqt",
+  "name": "openclawkt",
   "version": "1.0.0",
   "private": true,
-  "description": "OpenClaw Dashboard — QT Edition (monorepo root, delegates to deliverables/heroku)",
+  "description": "OpenClaw Dashboard — KT Edition (monorepo root, delegates to deliverables/heroku)",
   "engines": {
     "node": "20.x"
   },

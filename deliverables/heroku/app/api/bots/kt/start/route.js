@@ -7,8 +7,8 @@ export const runtime = "nodejs";
 export async function POST(req) {
   if (!(await requireAuth(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
-    const data = await dropletPost("/bots/qt/stop");
-    return NextResponse.json({ status: "stopped", ok: data.ok !== false, ...data });
+    const data = await dropletPost("/bots/kt/start");
+    return NextResponse.json({ status: "started", ok: data.ok !== false, ...data });
   } catch (err) {
     return errorResponse(NextResponse, err);
   }

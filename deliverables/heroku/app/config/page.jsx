@@ -5,8 +5,8 @@ import OfflineBanner from "@/components/OfflineBanner";
 import { apiGet, apiPost, apiPut } from "@/lib/client";
 import { Eye, EyeOff, Save, CheckCircle2, AlertTriangle } from "lucide-react";
 
-const QT = {
-  Broker: ["QUESTRADE_REFRESH_TOKEN", "ACCOUNT_ID", "ACCOUNT_TYPE", "OPENCLAW_MODE"],
+const KT = {
+  Broker: ["KRAKEN_REFRESH_TOKEN", "ACCOUNT_ID", "ACCOUNT_TYPE", "OPENCLAW_MODE"],
   Risk: ["MAX_DAILY_LOSS_CAD", "MAX_POSITION_SIZE_CAD", "MAX_OPEN_POSITIONS", "STOP_LOSS_PERCENT", "TAKE_PROFIT_PERCENT", "MAX_ORDER_VALUE_CAD", "RISK_PER_TRADE_PERCENT"],
   Strategy: ["STRATEGY_PRIMARY", "SIGNAL_THRESHOLD", "LOOKBACK_PERIOD"],
   Market: ["MARKET_OPEN", "MARKET_CLOSE", "TIMEZONE", "CURRENCY", "EXCHANGE"],
@@ -17,7 +17,7 @@ const LLM = {
   LMStudio: ["LMSTUDIO_URL"],
   "Models per task": ["LLM_MODEL_SIGNAL", "LLM_MODEL_RISK", "LLM_MODEL_SENTIMENT", "LLM_MODEL_SUMMARY"],
 };
-const SECRETS = new Set(["QUESTRADE_REFRESH_TOKEN", "OPENROUTER_API_KEY", "ACCOUNT_ID"]);
+const SECRETS = new Set(["KRAKEN_REFRESH_TOKEN", "OPENROUTER_API_KEY", "ACCOUNT_ID"]);
 
 function Field({ k, value, onChange }) {
   const [show, setShow] = useState(false);
@@ -50,14 +50,14 @@ function Group({ title, keys, values, onChange }) {
 
 export default function ConfigPage() {
   const [values, setValues] = useState({});
-  const [tab, setTab] = useState("qt");
+  const [tab, setTab] = useState("kt");
   const [saving, setSaving] = useState(false);
   const [online, setOnline] = useState(true);
   const [toast, setToast] = useState(null);
   const [sshConfigured, setSshConfigured] = useState(false);
 
   useEffect(() => {
-    apiGet("/config/qt").then((r) => setValues(r.values || {})).catch(() => setOnline(false));
+    apiGet("/config/kt").then((r) => setValues(r.values || {})).catch(() => setOnline(false));
     apiGet("/droplet/status").then((s) => setSshConfigured(!!s.configured)).catch(() => {});
   }, []);
 
@@ -66,11 +66,11 @@ export default function ConfigPage() {
     setSaving(true);
     setToast(null);
     try {
-      await apiPut("/config/qt", { values });
+      await apiPut("/config/kt", { values });
       // Auto-restart via SSH if available
       if (sshConfigured) {
         try {
-          const r = await apiPost("/droplet/exec", { command: "restart-qt" });
+          const r = await apiPost("/droplet/exec", { command: "restart-kt" });
           if (r.success) {
             setToast({ type: "ok", msg: "✓ Config saved and bot restarted — new values are active" });
           } else {
@@ -90,7 +90,7 @@ export default function ConfigPage() {
     }
   };
 
-  const groups = tab === "qt" ? QT : LLM;
+  const groups = tab === "kt" ? KT : LLM;
 
   return (
     <div className="flex min-h-screen">
@@ -122,7 +122,7 @@ export default function ConfigPage() {
             </div>
           )}
           <div className="flex gap-1 border-b border-zinc-800">
-            {["qt", "llm"].map((t) => (
+            {["kt", "llm"].map((t) => (
               <button key={t} onClick={() => setTab(t)}
                 className={`px-4 py-2 text-xs font-mono uppercase tracking-wider bg-transparent border-none ${tab === t ? "text-amber-400 border-b-2 border-amber-500" : "text-zinc-500"}`}>
                 {t}

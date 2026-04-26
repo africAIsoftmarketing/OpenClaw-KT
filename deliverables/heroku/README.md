@@ -1,6 +1,6 @@
 # OpenClaw Dashboard — Heroku (Next.js 14)
 
-Frontend + middleware for OpenClaw QT Edition. Proxies to the Linux Droplet
+Frontend + middleware for OpenClaw KT Edition. Proxies to the Linux Droplet
 (`DROPLET_URL`) and to OpenRouter / LMStudio for LLM routing.
 
 ## Deploy
@@ -29,7 +29,7 @@ Heroku auto-detects Node.js via root `package.json`. The `Procfile` runs
 
 - `/login` — password gate (DASHBOARD_PASSWORD)
 - `/` — dashboard (status + PnL + signals snippet)
-- `/config` — env var editor (QT + LLM tabs)
+- `/config` — env var editor (KT + LLM tabs)
 - `/logs` — live log stream (polls Droplet)
 - `/models` — OpenRouter + LMStudio selector + provider toggle
 - `/signals` — last 100 signals
@@ -41,10 +41,10 @@ Heroku auto-detects Node.js via root `package.json`. The `Procfile` runs
 POST /api/auth/login
 GET  /api/backends/health
 GET  /api/bots/status
-POST /api/bots/qt/start
-POST /api/bots/qt/stop
-GET  /api/config/qt
-PUT  /api/config/qt
+POST /api/bots/kt/start
+POST /api/bots/kt/stop
+GET  /api/config/kt
+PUT  /api/config/kt
 GET  /api/signals
 POST /api/backtest
 GET  /api/llm/openrouter/models

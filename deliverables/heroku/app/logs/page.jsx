@@ -36,12 +36,12 @@ export default function LogsPage() {
     const tick = async () => {
       if (paused) return;
       try {
-        const data = await apiGet("/logs/qt?limit=200");
+        const data = await apiGet("/logs/kt?limit=200");
         if (!cancelled) { setLogs(data); setErr(null); setLastOk(new Date()); }
       } catch (e) {
         // Extract actual backend error from 502 response
         try {
-          const resp = await fetch(`/api/logs/qt?limit=1`, { headers: { Authorization: `Bearer ${localStorage.getItem("oc_token")}` } });
+          const resp = await fetch(`/api/logs/kt?limit=1`, { headers: { Authorization: `Bearer ${localStorage.getItem("oc_token")}` } });
           const body = await resp.json();
           if (!cancelled) setErr({ status: resp.status, ...body });
         } catch {
@@ -80,12 +80,12 @@ export default function LogsPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button className="btn-ghost" onClick={() => sshRun("restart-qt")} disabled={!sshConfigured || sshBusy !== null} data-testid="logs-ssh-restart">
-              {sshBusy === "restart-qt" ? <Loader2 className="w-3.5 h-3.5 inline mr-2 animate-spin" /> : <RotateCw className="w-3.5 h-3.5 inline mr-2" />}
+            <button className="btn-ghost" onClick={() => sshRun("restart-kt")} disabled={!sshConfigured || sshBusy !== null} data-testid="logs-ssh-restart">
+              {sshBusy === "restart-kt" ? <Loader2 className="w-3.5 h-3.5 inline mr-2 animate-spin" /> : <RotateCw className="w-3.5 h-3.5 inline mr-2" />}
               Restart bot
             </button>
-            <button className="btn-ghost" onClick={() => sshRun("stop-qt")} disabled={!sshConfigured || sshBusy !== null} data-testid="logs-ssh-stop">
-              {sshBusy === "stop-qt" ? <Loader2 className="w-3.5 h-3.5 inline mr-2 animate-spin" /> : <Square className="w-3.5 h-3.5 inline mr-2" />}
+            <button className="btn-ghost" onClick={() => sshRun("stop-kt")} disabled={!sshConfigured || sshBusy !== null} data-testid="logs-ssh-stop">
+              {sshBusy === "stop-kt" ? <Loader2 className="w-3.5 h-3.5 inline mr-2 animate-spin" /> : <Square className="w-3.5 h-3.5 inline mr-2" />}
               Stop bot
             </button>
             <button className="btn-ghost" onClick={() => setPaused((p) => !p)}>
@@ -129,7 +129,7 @@ export default function LogsPage() {
             {err.detail?.includes("401") && (
               <div className="mt-2 p-2 bg-zinc-900 border border-zinc-800 text-zinc-300">
                 👉 Heroku <code>DROPLET_SECRET</code> doesn't match Droplet's systemd env.<br/>
-                <code className="text-amber-400 text-[11px]">heroku config:get DROPLET_SECRET --app openclaw-dashboard-qt</code>
+                <code className="text-amber-400 text-[11px]">heroku config:get DROPLET_SECRET --app openclaw-dashboard-kt</code>
               </div>
             )}
           </div>

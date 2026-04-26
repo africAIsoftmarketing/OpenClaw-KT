@@ -1,106 +1,57 @@
-# OpenClaw Dashboard — QT Edition
+# OpenClaw — Deliverables
 
-Trading bot management dashboard with three layers:
+Two-tier deployment: **Heroku middleware** (Next.js) + **Droplet backend** (FastAPI).
+The platform supports two independent bots that can run side-by-side on the same droplet:
 
+| Edition | Exchange    | Currency | Port | Folder              | systemd services                          | Installer                          |
+|---------|-------------|----------|------|---------------------|-------------------------------------------|------------------------------------|
+| **QT**  | Questrade   | CAD      | 8000 | `~/.openclaw-qt/`   | `openclaw-qt`, `openclaw-api`             | `install-droplet-linux-qt.sh`      |
+| **KT**  | Kraken      | USD      | 8001 | `~/.openclaw-kt/`   | `openclaw-kt`, `openclaw-kt-api`          | `install-droplet-linux-kt.sh`      |
+
+## Folder layout
 ```
-[OpenRouter API]   [LMStudio Server]
-       \             /
-        \           /
- [Heroku — Next.js / Dashboard middleware]
-           |
-           | REST/WebSocket
-           v
- [Droplet Linux :8000  — openclaw-qt + FastAPI]
-           |
-           v
-       Questrade API  (TSX / TSXV / CAD)
+deliverables/
+├── droplet/                       # FastAPI backend (KT-flavored, port 8001)
+│   └── main.py
+├── heroku/                        # Next.js frontend middleware (KT routes)
+│   ├── server.js                  # WS proxy /api/logs/kt/stream
+│   ├── app/api/{auth,bots/kt,config/kt,logs/kt,...}/route.js
+│   └── app/{login,config,logs,signals,models,backtest}/page.jsx
+├── install-droplet-linux-qt.sh    # OpenClaw QT installer (Questrade/CAD)
+└── install-droplet-linux-kt.sh    # OpenClaw KT installer (Kraken/USD, this one)
 ```
 
-Current **/app** preview is an equivalent single-container implementation
-(React + FastAPI + MongoDB) for development & demo — the same API contract as
-the production Droplet + Heroku split in `deliverables/`.
-
----
-
-## 1. Droplet (Ubuntu 24.04 clean)
-
+## Quick start — KT only
 ```bash
-# Copy the deliverables folder to your fresh Droplet:
-scp -r deliverables root@DROPLET_IP:/root/openclaw-installer
-ssh root@DROPLET_IP
-cd /root/openclaw-installer
-bash install-droplet-linux.sh
+# On the droplet, as root
+scp install-droplet-linux-kt.sh droplet/main.py root@<DROPLET_IP>:/root/deliverables/
+ssh root@<DROPLET_IP> "cd /root/deliverables && bash install-droplet-linux-kt.sh"
+# Save the printed DROPLET_SECRET → use it in Heroku Config Vars
 ```
 
-The script installs: python3, venv, firewall, QT bot tree, FastAPI backend,
-systemd services, aliases, and generates a `DROPLET_SECRET`. Save it for Heroku.
-
-Then:
+## Quick start — both QT and KT cohabit
 ```bash
-oc-config                      # fill QUESTRADE_REFRESH_TOKEN, ACCOUNT_ID
-scp nemo_strategy.py root@DROPLET_IP:/root/    # (optional)
-systemctl restart openclaw-qt
-oc-logs-qt                     # follow
+ssh root@<DROPLET_IP> "bash install-droplet-linux-qt.sh"  # port 8000
+ssh root@<DROPLET_IP> "bash install-droplet-linux-kt.sh"  # port 8001
+# Two Heroku apps:
+#   openclaw-dashboard-qt → DROPLET_URL=http://<IP>:8000
+#   openclaw-dashboard-kt → DROPLET_URL=http://<IP>:8001
 ```
 
-API docs: `http://DROPLET_IP:8000/docs`
+## Heroku Config Vars (KT app)
+| Variable | Value | Purpose |
+|---|---|---|
+| `DASHBOARD_PASSWORD` | strong password | Login to the KT dashboard |
+| `NEXTAUTH_SECRET` | `$(openssl rand -hex 32)` | JWT signing on Heroku |
+| `DROPLET_URL` | `http://<IP>:8001` | KT backend URL |
+| `DROPLET_SECRET` | from installer output | Header `X-OpenClaw-Secret` |
+| `DROPLET_HOST` | `<IP>` | for SSH remote control |
+| `DROPLET_USER` | `root` | for SSH remote control |
+| `DROPLET_SSH_PASSWORD` | root password | for systemctl start/stop/restart from UI |
+| `HEROKU_APP_URL` | `https://openclaw-dashboard-kt.herokuapp.com` | OpenRouter `HTTP-Referer` |
+| `OPENROUTER_API_KEY` | `sk-or-...` | LLM (optional) |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | LLM (optional) |
+| `LLM_PROVIDER` | `openrouter` or `lmstudio` | LLM (optional) |
+| `LMSTUDIO_URL` | local LMStudio URL | LLM (optional) |
 
-## 2. Heroku (Next.js middleware)
-
-```bash
-cd your-nextjs-app
-heroku create openclaw-dashboard
-heroku config:set \
-  DROPLET_URL=http://DROPLET_IP:8000 \
-  DROPLET_SECRET=... \
-  OPENROUTER_API_KEY=sk-or-... \
-  LMSTUDIO_URL=http://LMSTUDIO_IP:1234 \
-  LLM_PROVIDER=openrouter \
-  NEXTAUTH_SECRET=$(openssl rand -hex 32) \
-  DASHBOARD_PASSWORD=... \
-  HEROKU_APP_URL=https://openclaw-dashboard.herokuapp.com
-git push heroku main
-```
-
-`heroku/Procfile` and `heroku/.env.example` are provided.
-
-## 3. LLM providers
-
-- **OpenRouter** — set `OPENROUTER_API_KEY` in Config page or env. The dashboard
-  fetches `GET /v1/models` and lets you pick one per task (signal / risk /
-  sentiment / summary). Headers `HTTP-Referer` and `X-Title` are sent on every
-  request per OpenRouter policy.
-- **LMStudio** — set `LMSTUDIO_URL` (OpenAI-compatible). Same `/v1/models` +
-  `/v1/chat/completions` contract.
-- Toggle the active provider from `/models` page. Unified `/api/llm/query`
-  route auto-picks the provider, and falls back to the other if the primary
-  errors out.
-
-## 4. Dashboard preview (local `/app`)
-
-Default login : **`openclaw2026`** (env `DASHBOARD_PASSWORD`).
-
-Pages:
-- `/` — Dashboard (bot status, PnL CAD, positions, active LLM, recent signals)
-- `/config` — env vars editor (tabs QT / LLM) with secret masking
-- `/logs` — live log stream (WebSocket, color-coded)
-- `/models` — OpenRouter + LMStudio model selector, per-task routing, latency
-- `/signals` — last 100 signals table
-- `/backtest` — parameterised backtest with equity curve + metrics
-
-## 5. Files in `deliverables/`
-
-| Path | Purpose |
-|---|---|
-| `install-droplet-linux.sh` | One-shot installer for fresh Ubuntu 24.04 |
-| `droplet/main.py` | FastAPI backend running on Droplet :8000 |
-| `droplet/requirements.txt` | Python deps for FastAPI service |
-| `heroku/Procfile` | Heroku web process |
-| `heroku/.env.example` | Heroku env var reference |
-
-## 6. Security
-
-- `X-OpenClaw-Secret` header validated by Droplet on every request
-- Dashboard login guarded by `DASHBOARD_PASSWORD` → JWT (HS256)
-- Secrets masked with reveal toggle in Config UI
-- `ufw` opens only 22 (SSH) and 8000 (API)
+> **Kraken keys (`KRAKEN_API_KEY`, `KRAKEN_PRIVATE_KEY`) live ONLY on the droplet** — set them via `kt-config` or in the dashboard **Config → KT → Broker** tab. They are never sent to Heroku.

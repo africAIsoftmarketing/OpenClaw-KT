@@ -45,7 +45,7 @@ export default function DashboardPage() {
     if (!status) return;
     setBusy(true);
     try {
-      await apiPost(status.running ? "/bots/qt/stop" : "/bots/qt/start");
+      await apiPost(status.running ? "/bots/kt/stop" : "/bots/kt/start");
       await refresh();
     } catch {}
     setBusy(false);
@@ -64,7 +64,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-              <p className="text-xs font-mono text-zinc-500 mt-1">QT Bot · Questrade · TSX/CAD</p>
+              <p className="text-xs font-mono text-zinc-500 mt-1">KT Bot · Kraken · Crypto/USD</p>
             </div>
             {status && (
               <button onClick={toggle} disabled={busy}

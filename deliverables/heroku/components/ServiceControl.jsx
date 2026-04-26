@@ -4,9 +4,9 @@ import { apiGet, apiPost } from "@/lib/client";
 import { Play, Square, RotateCw, Loader2, Terminal, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 const BUTTONS = [
-  { key: "start-qt",    label: "Start bot",    icon: Play,    tone: "emerald" },
-  { key: "stop-qt",     label: "Stop bot",     icon: Square,  tone: "red" },
-  { key: "restart-qt",  label: "Restart bot",  icon: RotateCw, tone: "amber" },
+  { key: "start-kt",    label: "Start bot",    icon: Play,    tone: "emerald" },
+  { key: "stop-kt",     label: "Stop bot",     icon: Square,  tone: "red" },
+  { key: "restart-kt",  label: "Restart bot",  icon: RotateCw, tone: "amber" },
   { key: "restart-api", label: "Restart API",  icon: RotateCw, tone: "zinc" },
 ];
 

@@ -22,7 +22,7 @@ function Metric({ label, value, sub, tone }) {
 
 export default function BacktestPage() {
   const [form, setForm] = useState({
-    symbol: "SHOP.TO", start_date: fmt(new Date(today.getTime() - 90 * 864e5)),
+    symbol: "XBTUSD", start_date: fmt(new Date(today.getTime() - 90 * 864e5)),
     end_date: fmt(today), strategy: "smc_multitf",
     max_position_size_cad: 5000, stop_loss_percent: 3.0, take_profit_percent: 6.0,
   });

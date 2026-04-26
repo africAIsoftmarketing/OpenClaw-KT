@@ -41,7 +41,7 @@ export default function LoginPage() {
               <span className="text-zinc-950 font-bold">O</span>
             </div>
             <span className="font-semibold tracking-tight">OpenClaw</span>
-            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest">QT Edition</span>
+            <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest">KT Edition</span>
           </div>
           <h1 className="text-lg font-medium tracking-tight mt-4">Sign in</h1>
           <p className="text-xs text-zinc-500 font-mono">DASHBOARD_PASSWORD required</p>

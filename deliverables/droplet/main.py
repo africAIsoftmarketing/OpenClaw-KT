@@ -1,6 +1,7 @@
-"""OpenClaw QT Droplet FastAPI Backend (:8000).
+"""OpenClaw KT Droplet FastAPI Backend (:8001).
 
-Secured via X-OpenClaw-Secret header. Install on fresh Ubuntu 24.04 via install-droplet-linux.sh.
+Secured via X-OpenClaw-Secret header. Install on fresh Ubuntu 24.04 via install-droplet-linux-kt.sh.
+Runs on port 8001 (vs 8000 for OpenClaw QT) so both can cohabit on the same droplet.
 """
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
@@ -10,12 +11,12 @@ import os, json, asyncio, subprocess, time, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-CONFIG_PATH = Path(os.environ.get("OPENCLAW_CONFIG", "/root/.openclaw-qt/config.env"))
-SIGNALS_PATH = Path(os.environ.get("OPENCLAW_SIGNALS", "/root/.openclaw-qt/logs/signals.json"))
-LOG_PATH = Path(os.environ.get("OPENCLAW_LOG", "/root/.openclaw-qt/logs/engine.log"))
+CONFIG_PATH = Path(os.environ.get("OPENCLAW_CONFIG", "/root/.openclaw-kt/config.env"))
+SIGNALS_PATH = Path(os.environ.get("OPENCLAW_SIGNALS", "/root/.openclaw-kt/logs/signals.json"))
+LOG_PATH = Path(os.environ.get("OPENCLAW_LOG", "/root/.openclaw-kt/logs/engine.log"))
 DROPLET_SECRET = os.environ.get("DROPLET_SECRET", "change-me-droplet-secret")
 
-app = FastAPI(title="OpenClaw QT Droplet API")
+app = FastAPI(title="OpenClaw KT Droplet API")
 
 
 def require_secret(x_openclaw_secret: Optional[str] = Header(None)):
@@ -61,7 +62,7 @@ class BacktestReq(BaseModel):
     symbol: str
     start_date: str
     end_date: str
-    strategy: str = "smc_multitf"
+    strategy: str = "sma_cross"
 
 
 # ────── Endpoints ──────
@@ -73,7 +74,7 @@ async def health():
 @app.get("/bots/status", dependencies=[])
 async def bots_status(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
-    running = _systemctl("is-active", "openclaw-qt")["stdout"].strip() == "active"
+    running = _systemctl("is-active", "openclaw-kt")["stdout"].strip() == "active"
     signals = []
     if SIGNALS_PATH.exists():
         try:
@@ -90,31 +91,31 @@ async def bots_status(x_openclaw_secret: Optional[str] = Header(None)):
     }
 
 
-@app.post("/bots/qt/start")
+@app.post("/bots/kt/start")
 async def bot_start(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
-    return _systemctl("start", "openclaw-qt")
+    return _systemctl("start", "openclaw-kt")
 
 
-@app.post("/bots/qt/stop")
+@app.post("/bots/kt/stop")
 async def bot_stop(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
-    return _systemctl("stop", "openclaw-qt")
+    return _systemctl("stop", "openclaw-kt")
 
 
-@app.get("/config/qt")
+@app.get("/config/kt")
 async def config_get(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
     return {"values": _load_env()}
 
 
-@app.put("/config/qt")
+@app.put("/config/kt")
 async def config_put(update: ConfigUpdate, x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
     cur = _load_env()
     cur.update(update.values)
     _write_env(cur)
-    _systemctl("restart", "openclaw-qt")
+    _systemctl("restart", "openclaw-kt")
     return {"ok": True, "values": cur}
 
 
@@ -129,7 +130,7 @@ async def signals_get(x_openclaw_secret: Optional[str] = Header(None)):
         return []
 
 
-@app.get("/logs/qt")
+@app.get("/logs/kt")
 async def logs_get(limit: int = 200, x_openclaw_secret: Optional[str] = Header(None)):
     """Return the last N log lines from engine.log as JSON array."""
     require_secret(x_openclaw_secret)
@@ -162,11 +163,11 @@ async def backtest(req: BacktestReq, x_openclaw_secret: Optional[str] = Header(N
         "strategy": req.strategy,
         "metrics": {"sharpe": 0, "max_drawdown_pct": 0, "win_rate": 0, "total_trades": 0},
         "equity_curve": [],
-        "note": "Implement backtest runner in ~/.openclaw-qt/openclaw/core/backtest.py",
+        "note": "Implement backtest runner in ~/.openclaw-kt/openclaw/core/backtest.py",
     }
 
 
-@app.websocket("/logs/qt/stream")
+@app.websocket("/logs/kt/stream")
 async def ws_logs(websocket: WebSocket):
     token = websocket.query_params.get("secret")
     if token != DROPLET_SECRET:

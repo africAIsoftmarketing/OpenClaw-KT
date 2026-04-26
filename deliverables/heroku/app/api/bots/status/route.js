@@ -10,7 +10,7 @@ export async function GET(req) {
   try {
     const data = await dropletGet("/bots/status");
     return NextResponse.json({
-      qt: data.running ? "active" : "inactive",
+      kt: data.running ? "active" : "inactive",
       running: !!data.running,
       started_at: data.started_at || null,
       daily_pnl_cad: data.daily_pnl_cad ?? null,

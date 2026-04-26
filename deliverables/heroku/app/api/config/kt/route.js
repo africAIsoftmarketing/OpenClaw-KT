@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SECRET_KEYS = new Set([
-  "QUESTRADE_REFRESH_TOKEN",
+  "KRAKEN_REFRESH_TOKEN",
   "OPENROUTER_API_KEY",
 ]);
 const MASK = "***";
@@ -22,7 +22,7 @@ function maskValues(values) {
 export async function GET(req) {
   if (!(await requireAuth(req))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
-    const data = await dropletGet("/config/qt");
+    const data = await dropletGet("/config/kt");
     return NextResponse.json({
       values: maskValues(data.values || {}),
       updated_at: data.updated_at || null,
@@ -40,7 +40,7 @@ export async function PUT(req) {
 
   try {
     // Fetch current values to preserve masked secrets
-    const current = await dropletGet("/config/qt");
+    const current = await dropletGet("/config/kt");
     const curVals = current.values || {};
     const patch = {};
     for (const [k, v] of Object.entries(incoming)) {
@@ -48,7 +48,7 @@ export async function PUT(req) {
       patch[k] = String(v);
     }
     const merged = { ...curVals, ...patch };
-    const saved = await dropletPut("/config/qt", { values: merged });
+    const saved = await dropletPut("/config/kt", { values: merged });
     return NextResponse.json({
       status: "saved",
       ok: saved.ok !== false,

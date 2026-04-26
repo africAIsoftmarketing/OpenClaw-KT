@@ -10,7 +10,7 @@ export async function GET(req) {
   const url = new URL(req.url);
   const limit = parseInt(url.searchParams.get("limit") || "200", 10);
   try {
-    const data = await dropletGet(`/logs/qt?limit=${limit}`);
+    const data = await dropletGet(`/logs/kt?limit=${limit}`);
     return NextResponse.json(Array.isArray(data) ? data : []);
   } catch (err) {
     return errorResponse(NextResponse, err);

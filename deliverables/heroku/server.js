@@ -1,4 +1,4 @@
-// Custom Next.js server with WebSocket proxy for /api/logs/qt/stream
+// Custom Next.js server with WebSocket proxy for /api/logs/kt/stream
 // Enables real-time Droplet log streaming while keeping auth in Node.
 const { createServer } = require("http");
 const next = require("next");
@@ -35,7 +35,7 @@ app.prepare().then(() => {
 
   server.on("upgrade", async (request, socket, head) => {
     const { pathname } = parse(request.url);
-    if (pathname !== "/api/logs/qt/stream") {
+    if (pathname !== "/api/logs/kt/stream") {
       socket.destroy();
       return;
     }
@@ -53,7 +53,7 @@ app.prepare().then(() => {
         client.close();
         return;
       }
-      const wsUrl = dropletUrl.replace(/^http/, "ws") + `/logs/qt/stream?secret=${encodeURIComponent(dropletSecret)}`;
+      const wsUrl = dropletUrl.replace(/^http/, "ws") + `/logs/kt/stream?secret=${encodeURIComponent(dropletSecret)}`;
       const upstream = new WebSocket(wsUrl);
       let alive = true;
 

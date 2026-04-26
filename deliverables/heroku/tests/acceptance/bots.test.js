@@ -5,7 +5,7 @@ describe("Bot — /api/bots/*", () => {
     if (!(await ensureServer())) throw new Error("Next.js server not reachable");
   });
 
-  it("GET /api/bots/status returns qt ∈ {active,inactive}", async () => {
+  it("GET /api/bots/status returns kt ∈ {active,inactive}", async () => {
     const { status, body } = await get("/api/bots/status");
     if (status !== 200) {
       console.warn("Droplet unreachable during bot status:", body);
@@ -14,13 +14,13 @@ describe("Bot — /api/bots/*", () => {
       return;
     }
     expect(status).toBe(200);
-    expect(["active", "inactive"]).toContain(body.qt);
+    expect(["active", "inactive"]).toContain(body.kt);
     expect(typeof body.running).toBe("boolean");
     expect(body.active_llm_provider).toBeDefined();
   });
 
-  it("POST /api/bots/qt/start returns { status: 'started' }", async () => {
-    const { status, body } = await post("/api/bots/qt/start");
+  it("POST /api/bots/kt/start returns { status: 'started' }", async () => {
+    const { status, body } = await post("/api/bots/kt/start");
     if (status !== 200) {
       expect([502, 503]).toContain(status);
       console.warn("Start failed:", body);
@@ -29,8 +29,8 @@ describe("Bot — /api/bots/*", () => {
     expect(body.status).toBe("started");
   });
 
-  it("POST /api/bots/qt/stop returns { status: 'stopped' }", async () => {
-    const { status, body } = await post("/api/bots/qt/stop");
+  it("POST /api/bots/kt/stop returns { status: 'stopped' }", async () => {
+    const { status, body } = await post("/api/bots/kt/stop");
     if (status !== 200) {
       expect([502, 503]).toContain(status);
       console.warn("Stop failed:", body);
@@ -40,10 +40,10 @@ describe("Bot — /api/bots/*", () => {
   });
 
   it("bot status reflects stopped state after stop()", async () => {
-    await post("/api/bots/qt/stop");
+    await post("/api/bots/kt/stop");
     const { status, body } = await get("/api/bots/status");
     if (status !== 200) return; // droplet offline — acceptable
-    expect(body.qt).toBe("inactive");
+    expect(body.kt).toBe("inactive");
     expect(body.running).toBe(false);
   });
 });

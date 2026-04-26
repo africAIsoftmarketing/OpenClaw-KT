@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "OpenClaw Dashboard — QT Edition",
-  description: "Trading bot management — Questrade TSX/CAD",
+  title: "OpenClaw Dashboard — KT Edition",
+  description: "Trading bot management — Kraken Crypto/USD",
 };
 
 export default function RootLayout({ children }) {

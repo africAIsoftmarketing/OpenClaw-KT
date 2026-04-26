@@ -7,11 +7,11 @@ describe("Backtest — /api/backtest", () => {
 
   it("returns real backtest result from Droplet", async () => {
     const { status, body } = await post("/api/backtest", {
-      symbol: "SHOP.TO",
+      symbol: "XBTUSD",
       from: "2025-01-01",
       to: "2025-12-31",
       strategy: "smc_multitf",
-      bot: "qt",
+      bot: "kt",
     });
     if (status !== 200) {
       expect([502, 503]).toContain(status);
@@ -27,7 +27,7 @@ describe("Backtest — /api/backtest", () => {
   });
 
   it("returns 400 when required fields are missing", async () => {
-    const { status, body } = await post("/api/backtest", { symbol: "SHOP.TO" });
+    const { status, body } = await post("/api/backtest", { symbol: "XBTUSD" });
     expect(status).toBe(400);
     expect(body.error).toBeDefined();
   });

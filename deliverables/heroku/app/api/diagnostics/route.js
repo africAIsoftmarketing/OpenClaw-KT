@@ -50,9 +50,9 @@ export async function GET(req) {
   const probes = await Promise.all([
     probe("GET", "/health"),
     probe("GET", "/bots/status"),
-    probe("GET", "/config/qt"),
+    probe("GET", "/config/kt"),
     probe("GET", "/signals"),
-    probe("GET", "/logs/qt?limit=1"),
+    probe("GET", "/logs/kt?limit=1"),
   ]);
 
   // Individual service checks (via systemctl through API)

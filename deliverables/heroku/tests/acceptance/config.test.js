@@ -1,10 +1,10 @@
 const { get, put, ensureServer } = require("./helpers");
 
-// Default QT config — matches install-droplet-linux.sh
+// Default KT config — matches install-droplet-linux.sh
 const DEFAULTS = {
   OPENCLAW_MODE: "sandbox",
   CURRENCY: "CAD",
-  EXCHANGE: "TSX,TSXV",
+  EXCHANGE: "Kraken",
   ACCOUNT_TYPE: "margin",
   MAX_POSITION_SIZE_CAD: "5000",
   MAX_DAILY_LOSS_CAD: "500",
@@ -27,22 +27,22 @@ const DEFAULTS = {
   OPENROUTER_BASE_URL: "https://openrouter.ai/api/v1",
 };
 
-describe("Config — /api/config/qt", () => {
+describe("Config — /api/config/kt", () => {
   beforeAll(async () => {
     if (!(await ensureServer())) throw new Error("Next.js server not reachable");
     // Seed defaults for any missing keys so tests are deterministic across droplet states
-    const r = await get("/api/config/qt");
+    const r = await get("/api/config/kt");
     if (r.status !== 200) return;
     const current = r.body.values || {};
     const missing = {};
     for (const [k, v] of Object.entries(DEFAULTS)) {
       if (current[k] === undefined || current[k] === "") missing[k] = v;
     }
-    if (Object.keys(missing).length > 0) await put("/api/config/qt", { values: missing });
+    if (Object.keys(missing).length > 0) await put("/api/config/kt", { values: missing });
   });
 
   it("GET returns real config.env keys with secrets masked", async () => {
-    const { status, body } = await get("/api/config/qt");
+    const { status, body } = await get("/api/config/kt");
     if (status !== 200) {
       expect([502, 503]).toContain(status);
       return;
@@ -51,8 +51,8 @@ describe("Config — /api/config/qt", () => {
     for (const k of ["OPENCLAW_MODE", "CURRENCY", "MARKET_OPEN", "MARKET_CLOSE", "TIMEZONE"]) {
       expect(v[k]).toBeDefined();
     }
-    if (v.QUESTRADE_REFRESH_TOKEN && v.QUESTRADE_REFRESH_TOKEN !== "") {
-      expect(v.QUESTRADE_REFRESH_TOKEN).toBe("***");
+    if (v.KRAKEN_REFRESH_TOKEN && v.KRAKEN_REFRESH_TOKEN !== "") {
+      expect(v.KRAKEN_REFRESH_TOKEN).toBe("***");
     }
     if (v.OPENROUTER_API_KEY && v.OPENROUTER_API_KEY !== "") {
       expect(v.OPENROUTER_API_KEY).toBe("***");
@@ -61,23 +61,23 @@ describe("Config — /api/config/qt", () => {
 
   it("PUT persists a value and GET reflects it (SIGNAL_THRESHOLD round-trip)", async () => {
     const newVal = `0.${Math.floor(50 + Math.random() * 45)}`;
-    const putR = await put("/api/config/qt", { values: { SIGNAL_THRESHOLD: newVal } });
+    const putR = await put("/api/config/kt", { values: { SIGNAL_THRESHOLD: newVal } });
     if (putR.status !== 200) {
       expect([502, 503]).toContain(putR.status);
       return;
     }
     expect(putR.body.status).toBe("saved");
-    const getR = await get("/api/config/qt");
+    const getR = await get("/api/config/kt");
     expect(getR.status).toBe(200);
     expect(getR.body.values.SIGNAL_THRESHOLD).toBe(newVal);
   });
 
   it("PUT with masked secret '***' does NOT overwrite the stored secret", async () => {
     const canary = `ror-test-${Date.now()}`;
-    const set = await put("/api/config/qt", { values: { OPENROUTER_API_KEY: canary } });
+    const set = await put("/api/config/kt", { values: { OPENROUTER_API_KEY: canary } });
     if (set.status !== 200) return;
-    await put("/api/config/qt", { values: { OPENROUTER_API_KEY: "***" } });
-    const getR = await get("/api/config/qt");
+    await put("/api/config/kt", { values: { OPENROUTER_API_KEY: "***" } });
+    const getR = await get("/api/config/kt");
     expect(getR.body.values.OPENROUTER_API_KEY).toBe("***");
   });
 });

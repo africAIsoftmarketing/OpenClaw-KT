@@ -31,7 +31,7 @@ describe("Droplet remote control — /api/droplet/*", () => {
   });
 
   it("rejects non-string command (400)", async () => {
-    const { status } = await post("/api/droplet/exec", { command: ["restart-qt"] });
+    const { status } = await post("/api/droplet/exec", { command: ["restart-kt"] });
     expect(status).toBe(400);
   });
 
@@ -40,33 +40,33 @@ describe("Droplet remote control — /api/droplet/*", () => {
     const r = await fetch(`${base}/api/droplet/exec`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ command: "restart-qt" }),
+      body: JSON.stringify({ command: "restart-kt" }),
     });
     expect(r.status).toBe(401);
   });
 
   it("returns 503 when SSH is not configured", async () => {
     if (process.env.DROPLET_SSH_PASSWORD) return; // covered by skipIfNoSSH block instead
-    const { status, body } = await post("/api/droplet/exec", { command: "status-qt" });
+    const { status, body } = await post("/api/droplet/exec", { command: "status-kt" });
     expect(status).toBe(503);
     expect(body.error).toMatch(/SSH not configured/i);
   });
 
   skipIfNoSSH("with DROPLET_SSH_PASSWORD set", () => {
-    it("status-qt returns real systemctl output from Droplet", async () => {
-      const { status, body } = await post("/api/droplet/exec", { command: "status-qt" });
+    it("status-kt returns real systemctl output from Droplet", async () => {
+      const { status, body } = await post("/api/droplet/exec", { command: "status-kt" });
       expect([200, 502]).toContain(status);
       if (status === 200) {
         expect(body.success).toBe(true);
-        expect(body.shell).toBe("systemctl status openclaw-qt --no-pager");
+        expect(body.shell).toBe("systemctl status openclaw-kt --no-pager");
         // Either running or stopped — but output must mention the service
         const combined = (body.stdout + body.stderr).toLowerCase();
-        expect(combined).toMatch(/openclaw-qt/);
+        expect(combined).toMatch(/openclaw-kt/);
       }
     }, 30000);
 
-    it("restart-qt executes successfully", async () => {
-      const { status, body } = await post("/api/droplet/exec", { command: "restart-qt" });
+    it("restart-kt executes successfully", async () => {
+      const { status, body } = await post("/api/droplet/exec", { command: "restart-kt" });
       expect([200, 502]).toContain(status);
       if (status === 200) {
         expect(body.success).toBe(true);

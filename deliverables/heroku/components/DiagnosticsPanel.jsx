@@ -6,9 +6,9 @@ import { CheckCircle2, XCircle, RefreshCw, AlertTriangle } from "lucide-react";
 const PATH_LABELS = {
   "/health": "Health",
   "/bots/status": "Bot status",
-  "/config/qt": "Config",
+  "/config/kt": "Config",
   "/signals": "Signals",
-  "/logs/qt?limit=1": "Logs",
+  "/logs/kt?limit=1": "Logs",
 };
 
 export default function DiagnosticsPanel() {
@@ -88,7 +88,7 @@ export default function DiagnosticsPanel() {
             <div className="mx-5 my-3 text-[11px] font-mono text-amber-400/80 p-3 bg-amber-950/30 border border-amber-900/50 rounded-sm leading-relaxed">
               <div className="font-bold mb-1">Hints :</div>
               <ul className="list-disc pl-4 space-y-0.5">
-                <li><code>/logs/qt → 404</code> : your Droplet runs the old main.py. SCP the new one:<br/>
+                <li><code>/logs/kt → 404</code> : your Droplet runs the old main.py. SCP the new one:<br/>
                   <code className="text-zinc-300 block mt-0.5">scp deliverables/droplet/main.py root@DROPLET_IP:/root/openclaw-api/main.py && ssh root@DROPLET_IP systemctl restart openclaw-api</code>
                 </li>
                 <li><code>/bots/status → 401</code> : Heroku <code>DROPLET_SECRET</code> doesn't match Droplet's systemd env.</li>

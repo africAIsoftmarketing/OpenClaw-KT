@@ -15,7 +15,7 @@ export async function POST(req) {
     start_date: body.start_date || body.from,
     end_date: body.end_date || body.to,
     strategy: body.strategy || "smc_multitf",
-    bot: body.bot || "qt",
+    bot: body.bot || "kt",
     ...body,
   };
   if (!payload.symbol || !payload.start_date || !payload.end_date) {

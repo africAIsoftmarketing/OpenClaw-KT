@@ -1,13 +1,13 @@
 const { BASE, ensureServer, login } = require("./helpers");
 const WebSocket = require("ws");
 
-describe("Logs — /api/logs/qt/stream (WebSocket proxy → Droplet)", () => {
+describe("Logs — /api/logs/kt/stream (WebSocket proxy → Droplet)", () => {
   beforeAll(async () => {
     if (!(await ensureServer())) throw new Error("Next.js server not reachable");
   });
 
   it("rejects WS upgrade when token is missing / invalid", (done) => {
-    const url = BASE().replace(/^http/, "ws") + "/api/logs/qt/stream?token=invalid";
+    const url = BASE().replace(/^http/, "ws") + "/api/logs/kt/stream?token=invalid";
     const ws = new WebSocket(url);
     ws.on("open", () => { ws.close(); done.fail("should not have opened with bad token"); });
     ws.on("unexpected-response", (_req, res) => { expect(res.statusCode).toBe(401); done(); });
@@ -17,7 +17,7 @@ describe("Logs — /api/logs/qt/stream (WebSocket proxy → Droplet)", () => {
   it("accepts WS upgrade with valid token and stays open OR receives a line within 10s", async () => {
     const { body } = await login();
     const token = body.token;
-    const url = BASE().replace(/^http/, "ws") + `/api/logs/qt/stream?token=${encodeURIComponent(token)}`;
+    const url = BASE().replace(/^http/, "ws") + `/api/logs/kt/stream?token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
 
     await new Promise((resolve, reject) => {

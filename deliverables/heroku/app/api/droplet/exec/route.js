@@ -5,15 +5,15 @@ import { requireAuth } from "@/lib/auth";
 export const runtime = "nodejs";
 
 // STRICT whitelist — only these command keys are acceptable.
-// The client sends a KEY (e.g. "restart-qt"), never a raw shell string.
+// The client sends a KEY (e.g. "restart-kt"), never a raw shell string.
 const ALLOWED_COMMANDS = {
-  "restart-qt":  "systemctl restart openclaw-qt",
-  "start-qt":    "systemctl start openclaw-qt",
-  "stop-qt":     "systemctl stop openclaw-qt",
+  "restart-kt":  "systemctl restart openclaw-kt",
+  "start-kt":    "systemctl start openclaw-kt",
+  "stop-kt":     "systemctl stop openclaw-kt",
   "restart-api": "systemctl restart openclaw-api",
-  "status-qt":   "systemctl status openclaw-qt --no-pager",
+  "status-kt":   "systemctl status openclaw-kt --no-pager",
   "status-api":  "systemctl status openclaw-api --no-pager",
-  "logs-qt":     "journalctl -u openclaw-qt -n 50 --no-pager",
+  "logs-kt":     "journalctl -u openclaw-kt -n 50 --no-pager",
   "logs-api":    "journalctl -u openclaw-api -n 50 --no-pager",
 };
 

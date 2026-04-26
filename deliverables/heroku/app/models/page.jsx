@@ -28,7 +28,7 @@ export default function ModelsPage() {
       apiGet("/llm/openrouter/models").catch(() => ({ data: [] })),
       apiGet("/llm/lmstudio/models").catch(() => ({ data: [] })),
       apiGet("/llm/ping").catch(() => ({})),
-      apiGet("/config/qt").catch(() => ({ values: {} })),
+      apiGet("/config/kt").catch(() => ({ values: {} })),
     ]);
     setOr(orm.data || []); setLs(lsm.data || []);
     setPing(p || {}); setCfg(c.values || {});
@@ -38,7 +38,7 @@ export default function ModelsPage() {
   const updateCfg = async (patch) => {
     const next = { ...cfg, ...patch };
     setCfg(next);
-    try { await apiPut("/config/qt", { values: patch }); } catch {}
+    try { await apiPut("/config/kt", { values: patch }); } catch {}
   };
 
   const provider = (cfg.LLM_PROVIDER || "openrouter").toLowerCase();

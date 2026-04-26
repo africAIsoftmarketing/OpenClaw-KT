@@ -49,7 +49,7 @@ export default function Sidebar() {
         </div>
         <div>
           <div className="text-sm font-semibold tracking-tight">OpenClaw</div>
-          <div className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest">QT Edition</div>
+          <div className="text-[10px] text-zinc-500 font-mono uppercase tracking-widest">KT Edition</div>
         </div>
       </div>
       <nav className="flex-1 p-2 space-y-0.5">
