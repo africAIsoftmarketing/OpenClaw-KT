@@ -13,7 +13,10 @@ from pathlib import Path
 CONFIG_PATH = Path(os.environ.get("OPENCLAW_CONFIG", "/root/.openclaw-kt/config.env"))
 SIGNALS_PATH = Path(os.environ.get("OPENCLAW_SIGNALS", "/root/.openclaw-kt/logs/signals.json"))
 LOG_PATH = Path(os.environ.get("OPENCLAW_LOG", "/root/.openclaw-kt/logs/engine.log"))
-DROPLET_SECRET = os.environ.get("DROPLET_SECRET", "change-me-droplet-secret")
+# DROPLET_SECRET_KT is the canonical secret; DROPLET_SECRET kept as fallback for backward compat
+DROPLET_SECRET = os.environ.get("DROPLET_SECRET_KT") or os.environ.get("DROPLET_SECRET", "change-me-droplet-secret")
+API_PORT = int(os.environ.get("API_PORT", "8001"))
+BOT_ID = os.environ.get("BOT_ID", "kt")
 
 app = FastAPI(title="OpenClaw KT Droplet API")
 
@@ -67,7 +70,8 @@ class BacktestReq(BaseModel):
 # ────── Endpoints ──────
 @app.get("/health")
 async def health():
-    return {"status": "ok", "timestamp": datetime.now(timezone.utc).isoformat()}
+    return {"status": "ok", "bot": BOT_ID, "port": API_PORT, "platform": "linux",
+            "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 @app.get("/bots/status", dependencies=[])
