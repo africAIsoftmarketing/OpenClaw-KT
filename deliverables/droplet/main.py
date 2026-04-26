@@ -1,6 +1,13 @@
-"""OpenClaw KT Droplet FastAPI Backend (:8001).
-
-Secured via X-OpenClaw-Secret header. Install on fresh Ubuntu 24.04 via install-droplet-linux-kt.sh.
+"""
+============================================================
+OpenClaw KT Droplet FastAPI Backend
+Storage: flat files ONLY — no database, no MongoDB
+  config   → /root/.openclaw-kt/config.env   (key=value)
+  signals  → /root/.openclaw-kt/logs/signals.json
+  logs     → /root/.openclaw-kt/logs/engine.log
+Auth: X-OpenClaw-Secret header (DROPLET_SECRET_KT env var)
+Port: 8001 (never 8000 — reserved for openclaw-qt)
+============================================================
 """
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
@@ -27,6 +34,7 @@ def require_secret(x_openclaw_secret: Optional[str] = Header(None)):
 
 
 def _load_env() -> Dict[str, str]:
+    """Read config.env → dict. Never reads from MongoDB."""
     if not CONFIG_PATH.exists():
         return {}
     out = {}
@@ -41,10 +49,38 @@ def _load_env() -> Dict[str, str]:
 
 
 def _write_env(values: Dict[str, str]):
+    """Write dict → config.env. Never writes to MongoDB."""
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{k}={v}" for k, v in values.items()]
     CONFIG_PATH.write_text("\n".join(lines) + "\n")
     CONFIG_PATH.chmod(0o600)
+
+
+def _load_signals() -> list:
+    """Read signals.json → list. Never reads from MongoDB."""
+    if not SIGNALS_PATH.exists():
+        return []
+    try:
+        return json.loads(SIGNALS_PATH.read_text())
+    except Exception:
+        return []
+
+
+def _append_signal(signal: dict):
+    """Append one signal to signals.json (keep last 100). Never writes to MongoDB."""
+    signals = _load_signals()
+    signals.append(signal)
+    signals = signals[-100:]
+    SIGNALS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SIGNALS_PATH.write_text(json.dumps(signals, indent=2, default=str))
+
+
+_MASK_TOKENS = ("TOKEN", "PASSWORD", "SECRET", "KEY", "PRIVATE")
+
+
+def _is_secret_key(k: str) -> bool:
+    up = k.upper()
+    return any(tok in up for tok in _MASK_TOKENS)
 
 
 def _systemctl(action: str, unit: str) -> Dict[str, Any]:
@@ -74,23 +110,18 @@ async def health():
             "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
-@app.get("/bots/status", dependencies=[])
+@app.get("/bots/status")
 async def bots_status(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
     running = _systemctl("is-active", "openclaw-kt")["stdout"].strip() == "active"
-    signals = []
-    if SIGNALS_PATH.exists():
-        try:
-            signals = json.loads(SIGNALS_PATH.read_text())
-        except Exception:
-            signals = []
+    signals = _load_signals()
     last = signals[-1] if signals else None
     return {
         "running": running,
         "last_signal_at": last.get("timestamp") if last else None,
         "last_llm_model": last.get("llm_model") if last else None,
         "open_positions": 0,
-        "daily_pnl_cad": 0.0,
+        "daily_pnl_usd": 0.0,
     }
 
 
@@ -109,28 +140,29 @@ async def bot_stop(x_openclaw_secret: Optional[str] = Header(None)):
 @app.get("/config/kt")
 async def config_get(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
-    return {"values": _load_env()}
+    env = _load_env()
+    safe = {k: ("***" if _is_secret_key(k) and v else v) for k, v in env.items()}
+    return {"values": safe}
 
 
 @app.put("/config/kt")
 async def config_put(update: ConfigUpdate, x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
     cur = _load_env()
-    cur.update(update.values)
+    # Never write masked ("***") or empty placeholder values back to disk
+    for k, v in update.values.items():
+        if v is None or v == "***":
+            continue
+        cur[k] = v
     _write_env(cur)
     _systemctl("restart", "openclaw-kt")
-    return {"ok": True, "values": cur}
+    return {"ok": True, "saved": True, "restarted": True}
 
 
 @app.get("/signals")
 async def signals_get(x_openclaw_secret: Optional[str] = Header(None)):
     require_secret(x_openclaw_secret)
-    if not SIGNALS_PATH.exists():
-        return []
-    try:
-        return json.loads(SIGNALS_PATH.read_text())[-100:]
-    except Exception:
-        return []
+    return _load_signals()[-100:]
 
 
 @app.get("/logs/kt")

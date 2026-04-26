@@ -65,7 +65,7 @@ echo ""
 apt update && apt upgrade -y
 apt install -y git curl wget nano screen ufw \
     python3 python3-pip python3-venv build-essential \
-    python3-dev libssl-dev libffi-dev jq mongodb-clients
+    python3-dev libssl-dev libffi-dev jq
 
 # ────── Step 2 — Firewall (open KT port 8001 only — never touches 8000) ──────
 ufw allow OpenSSH
@@ -84,7 +84,7 @@ fi
 ~/.openclaw-kt/.venv/bin/pip install --upgrade pip
 ~/.openclaw-kt/.venv/bin/pip install \
     pandas numpy scipy scikit-learn loguru python-dotenv \
-    requests websocket-client aiohttp httpx schedule pytz pydantic motor pymongo
+    requests websocket-client aiohttp httpx schedule pytz pydantic
 
 # ────── Step 5 — Kraken client + KT engine source ──────
 cat > /tmp/write_kraken_client.py << 'PYEOF'
@@ -346,7 +346,7 @@ if [ ! -d /root/openclaw-api-kt/.venv ]; then
   python3 -m venv /root/openclaw-api-kt/.venv
 fi
 /root/openclaw-api-kt/.venv/bin/pip install --upgrade pip
-/root/openclaw-api-kt/.venv/bin/pip install fastapi 'uvicorn[standard]' python-dotenv websockets psutil pydantic httpx requests motor pymongo PyJWT bcrypt
+/root/openclaw-api-kt/.venv/bin/pip install fastapi 'uvicorn[standard]' python-dotenv websockets psutil pydantic httpx requests
 
 # Copy main.py from repo (must be next to installer in deliverables/droplet/main.py)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
