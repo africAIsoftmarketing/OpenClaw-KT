@@ -18,15 +18,15 @@ deliverables/
 │   ├── server.js               # WS proxy /api/logs/kt/stream
 │   ├── app/api/{auth,bots/kt,config/kt,logs/kt,...}/route.js
 │   └── app/{login,config,logs,signals,models,backtest}/page.jsx
-├── install-droplet-linux.sh    # OpenClaw KT installer
+├── install-droplet-linux-kt.sh    # OpenClaw KT installer
 └── README.md
 ```
 
 ## Quick start
 ```bash
 # 1. On the droplet, as root
-scp install-droplet-linux.sh droplet/main.py root@<DROPLET_IP>:/root/deliverables/
-ssh root@<DROPLET_IP> "cd /root/deliverables && bash install-droplet-linux.sh"
+scp install-droplet-linux-kt.sh droplet/main.py root@<DROPLET_IP>:/root/deliverables/
+ssh root@<DROPLET_IP> "cd /root/deliverables && bash install-droplet-linux-kt.sh"
 # Save the printed DROPLET_SECRET → use it in Heroku Config Vars
 
 # 2. Configure Kraken keys on the droplet

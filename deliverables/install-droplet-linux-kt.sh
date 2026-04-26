@@ -5,7 +5,7 @@
 # systemd services for the Kraken 24/7 crypto trading stack.
 #
 # Run as root on a Droplet:
-#   bash install-droplet-linux.sh
+#   bash install-droplet-linux-kt.sh
 # ============================================================
 set -Eeuo pipefail
 trap 'echo "[FAIL] line $LINENO: $BASH_COMMAND"' ERR

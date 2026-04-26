@@ -1,6 +1,6 @@
 """OpenClaw KT Droplet FastAPI Backend (:8001).
 
-Secured via X-OpenClaw-Secret header. Install on fresh Ubuntu 24.04 via install-droplet-linux.sh.
+Secured via X-OpenClaw-Secret header. Install on fresh Ubuntu 24.04 via install-droplet-linux-kt.sh.
 """
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse

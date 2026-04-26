@@ -31,7 +31,7 @@
 - Full frontend: Login, Dashboard with PnL/positions, Scanner page (live Kraken scrape with sort/filter), Trading page (chart + order book + order form + balances + open orders), Signals, Alerts CRUD, Backtest with equity curve, Logs (WS streaming), Models, Config (KT + LLM tabs incl. Kraken keys)
 - 26/26 backend tests passing (live Kraken public endpoints verified)
 - Heroku middleware (Next.js) routes fully under `/api/.../kt/...` namespace
-- Distinct droplet installer (`install-droplet-linux.sh`) → port 8001, `~/.openclaw-kt/`, services `openclaw-kt`, `openclaw-kt-api`
+- Distinct droplet installer (`install-droplet-linux-kt.sh`) → port 8001, `~/.openclaw-kt/`, services `openclaw-kt`, `openclaw-kt-api`
 
 ## Backlog (P1)
 - WebSocket Kraken public feed for sub-second ticker updates
@@ -45,6 +45,6 @@
 - Strategy editor UI (edit params per bot)
 
 ## Deployment notes
-- **Droplet**: install with `bash deliverables/install-droplet-linux.sh` (port 8001, `~/.openclaw-kt/`)
+- **Droplet**: install with `bash deliverables/install-droplet-linux-kt.sh` (port 8001, `~/.openclaw-kt/`)
 - **Heroku**: `git push heroku main`; serves Next.js middleware from `deliverables/heroku/`; `REACT_APP_BACKEND_URL` (CRA frontend) → droplet public URL
 - Secrets: `DASHBOARD_PASSWORD`, `DASHBOARD_SECRET`, `NEXTAUTH_SECRET`, `DROPLET_URL`, `DROPLET_SECRET`, `KRAKEN_API_KEY` (droplet only), `KRAKEN_PRIVATE_KEY` (droplet only), `OPENROUTER_API_KEY` (optional)

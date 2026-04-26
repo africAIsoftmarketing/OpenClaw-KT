@@ -1,6 +1,6 @@
 const { get, put, ensureServer } = require("./helpers");
 
-// Default KT config — matches install-droplet-linux.sh
+// Default KT config — matches install-droplet-linux-kt.sh
 const DEFAULTS = {
   OPENCLAW_MODE: "sandbox",
   CURRENCY: "CAD",
