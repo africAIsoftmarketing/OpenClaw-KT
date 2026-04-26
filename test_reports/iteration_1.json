@@ -1,0 +1,36 @@
+{
+  "summary": "Comprehensive backend testing of OpenClawKT (Kraken edition). 26 pytest tests covering all endpoints from the review request: auth (login OK/wrong/me/missing+invalid bearer), health, bot status & start/stop (kt key), config GET/PUT merge with KRAKEN keys + EXCHANGE=Kraken + CURRENCY=USD, logs, signals (with price_usd), live Kraken backtest, all 5 market endpoints (pairs/ticker/ohlc/orderbook/scanner), trading endpoints returning 400 'Kraken API keys not configured' as designed, alerts CRUD round-trip, and LLM mock fallbacks. All 26 passed (100%). Live Kraken endpoints (pairs, ticker, ohlc, orderbook, scanner) returned real data; backtest data_source='kraken'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "WebSocket /api/logs/kt/stream: when token is missing, server calls websocket.close() before websocket.accept() — some clients receive a connection error rather than a clean close. Acceptable, but consider accept-then-close for better client UX.",
+    "DELETE /api/alerts/{alert_id} uses bson.ObjectId(alert_id) without try/except; an invalid id string will raise InvalidId and return 500 instead of 400/404. Consider wrapping in try/except.",
+    "alerts_ticker reads alerts with {triggered: False} but alert documents created via _alert_doc default 'triggered' is set on insert (False), so OK. Note: triggered alerts cannot be re-armed (no reset endpoint).",
+    "_alert_doc uses str(a.get('_id')) which yields the ObjectId string — correct, but DELETE then expects ObjectId(alert_id); fine but couples API to Mongo.",
+    "CORS allow_origins='*' combined with allow_credentials=True is invalid per spec; browsers will refuse credentialed requests. Tighten CORS_ORIGINS in production.",
+    "Backtest iterates ohlc.items() with 'break' on first entry — works but if Kraken returns multiple keys the order could be non-deterministic. Filter explicitly by req.symbol or use the canonical pair from response."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (rewritten from QT to KT — kt routes, USD fields, Kraken pairs, scanner, trading-no-keys, alerts CRUD)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "not tested (skipped per request)"},
+  "test_credentials": "DASHBOARD_PASSWORD=openclaw2026 (from /app/memory/test_credentials.md). KRAKEN_API_KEY/KRAKEN_PRIVATE_KEY intentionally empty.",
+  "seed_data_creation": "Backend seeds 50 signals + 10 logs on startup (verified). One TEST_alert created and deleted during alerts CRUD test — leaves DB clean.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is fully green. Tests at /app/backend/tests/backend_test.py cover all 21 review checks. Frontend was not tested per scope. Live Kraken public endpoints were reachable from the preview environment. If KRAKEN_API_KEY is later set in env or config, the trading/no-keys tests will FAIL — those tests assume empty keys by design.",
+  "rca of the issue": "N/A — no issues found."
+}
