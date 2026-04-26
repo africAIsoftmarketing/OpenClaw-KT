@@ -55,7 +55,7 @@ export default function Layout() {
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight">OpenClaw</div>
-              <div className="text-[10px] text-[#646A7A] font-mono uppercase tracking-widest">KT · Kraken</div>
+              <div className="text-[10px] text-[#646A7A] font-mono uppercase tracking-widest">KT Edition</div>
             </div>
           </div>
         </div>

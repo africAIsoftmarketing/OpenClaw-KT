@@ -40,7 +40,7 @@ export default function Login() {
               <span className="text-[#08090C] font-bold">K</span>
             </div>
             <span className="font-semibold tracking-tight">OpenClaw</span>
-            <span className="text-[10px] text-[#646A7A] font-mono uppercase tracking-widest">KT · Kraken</span>
+            <span className="text-[10px] text-[#646A7A] font-mono uppercase tracking-widest">KT Edition</span>
           </div>
           <h1 className="text-lg font-medium tracking-tight mt-4">Sign in</h1>
           <p className="text-xs text-[#646A7A] font-mono">DASHBOARD_PASSWORD required · 24/7 crypto</p>
