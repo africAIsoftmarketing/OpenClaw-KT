@@ -1,57 +1,50 @@
-# OpenClaw Dashboard — QT Edition — PRD
+# OpenClawKT — Product Requirements Document
 
-## Problem statement (original)
-Build a full-stack trading bot management dashboard ("OpenClaw Dashboard — QT Edition") with three layers:
-- Frontend+Middleware on Heroku (Next.js 14)
-- Backend on Linux Droplet (FastAPI + Questrade QT bot)
-- LLM via OpenRouter API and/or LMStudio (selectable)
+## Original Problem Statement
+> Construis un nouveau repo similaire à OpenClawQT, nommé OpenClawKT, architecturé pour trader avec Kraken.com (cryptomonnaie 24h/7j) en utilisant l'API Kraken. Mêmes patterns que QT mais pour Kraken : scraping/sélection de paires intéressantes, dashboard, trading 24/7, backtesting, gestion de portefeuille, alertes. Backend = même Droplet Linux que OpenClawQT ; Heroku sert le frontend en web app dédiée pour Kraken.
 
-User chose (1a, 2a, 3a, 4a, 5a):
-1a — adapt preview stack to React+FastAPI+MongoDB inside `/app`; ship Heroku/Droplet files as deliverables.
-2a — real OpenRouter + LMStudio integration (falls back to mocks when keys missing).
-3a — simple `DASHBOARD_PASSWORD` login → JWT.
-4a — mock Questrade/QT behaviour inside container; real QT + FastAPI droplet files in `/app/deliverables`.
-5a — seed 50 demo signals + default config on first startup.
+## Architecture (mirrors OpenClawQT)
+- **Backend (Droplet, FastAPI)**: `/app/backend/server.py`
+  - Single-password JWT auth (`DASHBOARD_PASSWORD` → JWT 12h)
+  - MongoDB-backed config, signals, logs, backtests, alerts, bot_state
+  - Background tasks (asyncio): `log_ticker` (live signal stream when bot running) + `alerts_ticker` (price alert evaluation every 30s)
+  - **Kraken REST client** (`KrakenClient`) with HMAC-SHA512 nonce signing for private endpoints
+  - LLM router (OpenRouter / LMStudio) with mock fallback (same as QT)
+- **Frontend (CRA + shadcn/ui + Tailwind, dark trading-terminal theme)**: pages = Dashboard, Scanner (NEW), Trading (NEW), Signals, Alerts (NEW), Backtest, Logs, Models, Config
 
-## Architecture
-- Backend: /app/backend/server.py (single-file FastAPI) + MongoDB via MONGO_URL
-- Frontend: React (CRA) at /app/frontend — shadcn/ui + Tailwind + recharts + sonner
-- Deliverables for production in /app/deliverables:
-  - install-droplet-linux.sh, droplet/main.py, droplet/requirements.txt
-  - heroku/Procfile, heroku/.env.example, README.md
+## Personas
+- **Crypto trader** running a 24/7 bot on Kraken needing scanner-driven pair selection, manual order entry, automated strategies, alerts, and historical backtests.
 
-## Implemented (v1 — 2026-02)
-- Auth: POST /api/auth/login (DASHBOARD_PASSWORD → JWT HS256), GET /api/auth/me
-- Health: GET /api/backends/health (no auth)
-- Bot: GET /api/bots/status, POST /api/bots/qt/start, POST /api/bots/qt/stop
-- Config: GET/PUT /api/config/qt (QT + LLM env vars, masked secrets)
-- Logs: GET /api/logs/qt + WS /api/logs/qt/stream?token=...
-- Signals: GET /api/signals (last 100)
-- Backtest: POST /api/backtest — simulated equity curve + metrics
-- LLM: GET /api/llm/openrouter/models, GET /api/llm/lmstudio/models,
-       POST /api/llm/openrouter/query, POST /api/llm/lmstudio/query,
-       POST /api/llm/query (unified, fallback on error),
-       GET /api/llm/ping
-- Frontend pages: /login, /, /config, /logs, /models, /signals, /backtest
-- Seeded 50 demo signals, bot_state, default config, default log buffer
-- log_ticker background task generates new logs + signals while bot running
-- Offline banner + graceful degradation + toast notifications
-- Dark terminal theme (Geist + JetBrains Mono, amber accent)
-- 100% pass on backend (18 tests) + frontend flows
+## Core Requirements (Static)
+1. JWT password-based auth (mirrors QT exactly)
+2. Live Kraken public market data (Ticker, OHLC, Depth, AssetPairs)
+3. Authenticated trading (Balance, AddOrder, OpenOrders, ClosedOrders, CancelOrder)
+4. Pair scanner ranking by volume / volatility / change / momentum / trades
+5. Strategy engine (sma_cross, rsi_oversold, momentum, breakout_vol, mean_reversion)
+6. Backtest with real Kraken OHLC + simulation fallback
+7. Price alerts (above/below) with 30s evaluation
+8. Persistent config in MongoDB (KT + LLM groups)
+9. Live log stream (WebSocket + REST poll)
 
-## User personas
-- Quant trader running an algorithmic bot (Questrade/TSX/CAD) who needs live visibility + kill switch + per-task LLM routing.
+## Implemented (2026-04-26)
+- Full backend (`/api/*` namespace): auth, health, bot status/start/stop (kt key), config GET/PUT, logs (REST + WS), signals, backtest (live Kraken + simulation), market (pairs/ticker/ohlc/orderbook/scanner), trading (balance/order/open/closed/cancel), alerts CRUD, LLM router with mocks
+- Full frontend: Login, Dashboard with PnL/positions, Scanner page (live Kraken scrape with sort/filter), Trading page (chart + order book + order form + balances + open orders), Signals, Alerts CRUD, Backtest with equity curve, Logs (WS streaming), Models, Config (KT + LLM tabs incl. Kraken keys)
+- 26/26 backend tests passing (live Kraken public endpoints verified)
+- Visual reproduction of OpenClawQT layout (sidebar + main + status footer) in azure/rose palette per design_guidelines.json
 
-## Backlog (prioritised)
-- P1: Hook real Droplet FastAPI via DROPLET_URL (currently backend self-hosts mock).
-- P1: Rate-limit /api/auth/login (slowapi or in-memory counter).
-- P2: Split server.py into routers (auth, bots, config, llm, backtest).
-- P2: Real Questrade integration (OAuth2 refresh) when user provides token.
-- P2: Backtest: accept real historical candles via Questrade.
-- P3: Structured WS cancellation on shutdown; heartbeat/ping.
-- P3: CORS allow_origins narrowing (currently * with credentials).
-- P3: Export /backtest results as CSV.
+## Backlog (P1)
+- WebSocket Kraken public feed for sub-second ticker updates
+- Live trading bot orchestrator (currently log_ticker simulates signals while bot is RUNNING)
+- Multi-user support if needed (currently single shared dashboard like QT)
+- Heroku Next.js middleware proxy (`deliverables/heroku/`) needs to be re-targeted from QT routes to KT routes for production deployment
 
-## Next tasks
-- Wait for user: OPENROUTER_API_KEY, LMSTUDIO_URL, Questrade refresh token → switch from mock to live.
-- Optionally deploy: run bash /app/deliverables/install-droplet-linux.sh on a Droplet.
+## P2 / Future
+- TradingView-style candlestick charts (lightweight-charts) instead of recharts line
+- Risk management auto-sizing based on `RISK_PER_TRADE_PERCENT` + ATR
+- Telegram/Discord alert webhooks
+- Strategy editor UI (edit params per bot)
+
+## Deployment notes
+- **Droplet**: same Ubuntu host as OpenClawQT can run this backend on a different port (e.g. 8001) under systemd, sharing Mongo
+- **Heroku**: new web app for KT frontend (REACT_APP_BACKEND_URL → droplet public URL); Procfile already configured for Next.js middleware in `deliverables/heroku/`
+- Secrets: `DASHBOARD_PASSWORD`, `DASHBOARD_SECRET`, `KRAKEN_API_KEY`, `KRAKEN_PRIVATE_KEY`, `OPENROUTER_API_KEY` (optional)
