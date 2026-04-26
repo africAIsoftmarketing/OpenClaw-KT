@@ -1,7 +1,7 @@
 # OpenClawKT — Test Credentials
 
 ## Dashboard authentication
-Single-password JWT auth (mirrors OpenClawQT pattern):
+Single-password JWT auth:
 - **Password**: `openclaw2026` (env: `DASHBOARD_PASSWORD`)
 - **JWT Secret**: configured via `DASHBOARD_SECRET` env var
 - **Token expiry**: 12 hours

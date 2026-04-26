@@ -2,12 +2,10 @@
 # ============================================================
 # OpenClaw KT — Ubuntu 24.04 clean install
 # Installs: system deps, firewall (8001/tcp), KT bot, FastAPI backend (:8001),
-# systemd services. Designed to COHABIT with an existing OpenClaw QT install
-# (different folder ~/.openclaw-kt, different services openclaw-kt*, different
-# port 8001 vs 8000 for QT).
+# systemd services for the Kraken 24/7 crypto trading stack.
 #
-# Run as root on a Droplet (fresh OR already hosting QT):
-#   bash install-droplet-linux-kt.sh
+# Run as root on a Droplet:
+#   bash install-droplet-linux.sh
 # ============================================================
 set -Eeuo pipefail
 trap 'echo "[FAIL] line $LINENO: $BASH_COMMAND"' ERR
@@ -25,7 +23,7 @@ apt install -y git curl wget nano screen ufw \
     python3 python3-pip python3-venv build-essential \
     python3-dev libssl-dev libffi-dev jq mongodb-clients
 
-# ────── Step 2 — Firewall (open KT port WITHOUT touching QT's 8000) ──────
+# ────── Step 2 — Firewall ──────
 ufw allow OpenSSH
 ufw allow ${KT_PORT}/tcp
 ufw --force enable
@@ -235,7 +233,7 @@ else
   echo "[WARN] droplet/main.py not found next to installer — please scp it to /root/openclaw-kt-api/main.py"
 fi
 
-# ────── Step 8 — systemd (KT-only, doesn't touch openclaw-qt / openclaw-api) ──────
+# ────── Step 8 — systemd ──────
 cat > /etc/systemd/system/openclaw-kt.service << 'EOF'
 [Unit]
 Description=OpenClaw KT - Kraken Crypto Bot (24/7)
@@ -279,7 +277,7 @@ systemctl enable openclaw-kt-api.service
 systemctl restart openclaw-kt-api.service || true
 systemctl enable openclaw-kt.service
 
-# ────── Step 9 — Aliases & help (KT-prefixed, won't conflict with QT) ──────
+# ────── Step 9 — Aliases & help ──────
 # Append only if not already present
 if ! grep -q "## OpenClaw KT ##" ~/.bashrc 2>/dev/null; then
 cat >> ~/.bashrc << EOF
@@ -321,12 +319,6 @@ LMSTUDIO :
   => LLM_PROVIDER=lmstudio
 
 DROPLET_SECRET (pour Heroku KT) : ${DROPLET_SECRET}
-
-╔════════════════════════════════════════════╗
-║ KT cohabitate avec QT sur la même droplet ║
-║   QT  : port 8000 — ~/.openclaw-qt/        ║
-║   KT  : port ${KT_PORT} — ~/.openclaw-kt/        ║
-╚════════════════════════════════════════════╝
 EOF
 
 # ────── Step 10 — Summary ──────
@@ -337,7 +329,6 @@ OpenClaw KT installed on \$(hostname) (${DROPLET_IP})
 
 API Backend   : http://${DROPLET_IP}:${KT_PORT}/docs
 Bot KT        : systemctl status openclaw-kt
-Cohabitation  : QT (8000) and KT (${KT_PORT}) can run side-by-side.
 
 Next steps:
   1. Configure Kraken keys :  kt-config
@@ -346,7 +337,7 @@ Next steps:
        DROPLET_URL=http://${DROPLET_IP}:${KT_PORT}
        DROPLET_SECRET=${DROPLET_SECRET}
 
-Heroku KT env vars required:
+Heroku env vars required:
   DROPLET_URL, DROPLET_SECRET, NEXTAUTH_SECRET, DASHBOARD_PASSWORD
   DROPLET_HOST, DROPLET_USER, DROPLET_SSH_PASSWORD (for remote control)
   HEROKU_APP_URL, OPENROUTER_API_KEY, OPENROUTER_BASE_URL,

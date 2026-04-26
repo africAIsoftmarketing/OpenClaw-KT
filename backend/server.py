@@ -1,7 +1,6 @@
-"""OpenClaw Dashboard — KT Edition — unified backend (middleware + droplet mock).
-
-Same architecture as OpenClawQT but targets Kraken.com for 24/7 crypto trading
-instead of Questrade for TSX equities.
+"""
+OpenClawKT — Kraken Trading Backend
+FastAPI + MongoDB + Kraken REST API (24/7 crypto)
 """
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, WebSocket, WebSocketDisconnect, Header, Query
 from fastapi.responses import JSONResponse
